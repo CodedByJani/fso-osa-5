@@ -1,6 +1,3 @@
-// playwright.config.js
-// Peruskonfiguraatio, jossa timeoutit ja testien sijainti määritelty
-
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({

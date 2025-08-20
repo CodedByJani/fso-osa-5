@@ -2,10 +2,8 @@ const { test, expect, beforeEach, describe } = require('@playwright/test')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
-    // Nollaa testitietokanta
     await request.post('http://localhost:3003/api/testing/reset')
 
-    // Luo käyttäjä testejä varten
     await request.post('http://localhost:3003/api/users', {
       data: {
         username: 'matti123',
@@ -22,7 +20,6 @@ describe('Blog app', () => {
       },
     })
 
-    // Mene frontend-sivulle
     await page.goto('http://localhost:5173')
   })
 
@@ -90,7 +87,6 @@ describe('Blog app', () => {
     })
 
     test('only the user who added a blog can see the remove button', async ({ page }) => {
-  // Luo blogi Matti käyttäjällä
   await page.click('text=create new blog')
   await page.fill('input[name="Title"]', 'Private blog')
   await page.fill('input[name="Author"]', 'Secret')
@@ -99,30 +95,24 @@ describe('Blog app', () => {
 
   const blog = page.locator('div[data-testid^="blog-"]').filter({ hasText: 'Private blog Secret' }).first()
   
-  // Klikkaa view, jotta remove-nappi tulee näkyviin
   await blog.getByRole('button', { name: 'view' }).click()
   
-  // Odota että remove-nappi näkyy blogin lisänneelle käyttäjälle
   const removeButton = blog.locator('button', { hasText: 'remove' })
   await expect(removeButton).toBeVisible()
 
-  // Kirjaudu ulos ja sisään toisella käyttäjällä
   await page.click('button:text("logout")')
   await page.fill('#username', 'juuso456')
   await page.fill('#password', 'salasana')
   await page.click('button[type="submit"]')
 
-  // Blogin view
   const blogForJuuso = page.locator('div[data-testid^="blog-"]').filter({ hasText: 'Private blog Secret' }).first()
   await blogForJuuso.getByRole('button', { name: 'view' }).click()
 
-  // Poistonappi ei saa näkyä toiselle käyttäjälle
   const removeButtonJuuso = blogForJuuso.locator('button', { hasText: 'remove' })
   await expect(removeButtonJuuso).toHaveCount(0)
 })
 
 test('blogs are ordered according to likes', async ({ page }) => {
-  // Lisää kolme blogia
   const blogs = [
     { title: 'Blog A', author: 'Author A', url: 'http://a.com', likes: 5 },
     { title: 'Blog B', author: 'Author B', url: 'http://b.com', likes: 10 },
@@ -139,14 +129,12 @@ test('blogs are ordered according to likes', async ({ page }) => {
 
   await page.waitForSelector('div[data-testid^="blog-"]')
 
-  // Klikkaa "view" jokaiselle blogille
   const blogDivs = page.locator('div[data-testid^="blog-"]')
   const count = await blogDivs.count()
   for (let i = 0; i < count; i++) {
     await blogDivs.nth(i).getByRole('button', { name: 'view' }).click()
   }
 
-  // Hae blogien tekstit ja likes
   const blogInfos = []
   for (let i = 0; i < count; i++) {
     const element = blogDivs.nth(i)
@@ -157,12 +145,9 @@ test('blogs are ordered according to likes', async ({ page }) => {
     }
   }
 
-  // Tarkista, että blogit on järjestetty likejen mukaan (eniten ensin)
   for (let i = 0; i < blogInfos.length - 1; i++) {
     expect(blogInfos[i].likes).toBeGreaterThanOrEqual(blogInfos[i + 1].likes)
   }
-})
-
-
+    })
   })
 })

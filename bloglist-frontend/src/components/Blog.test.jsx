@@ -33,11 +33,9 @@ test('renders title and author but not url or likes by default', () => {
     />
   )
 
-  // Käytetään includes-metodia yhdistetyn tekstin varalta
   expect(screen.queryByText((text) => text.includes('Test Blog Title'))).toBeDefined()
   expect(screen.queryByText((text) => text.includes('Test Author'))).toBeDefined()
 
-  // Ei näy oletuksena
   expect(screen.queryByText('http://example.com')).toBeNull()
   expect(screen.queryByText(/likes/i)).toBeNull()
 })
@@ -108,7 +106,6 @@ test('calls event handler twice when like button is clicked twice', async () => 
 
   const userSetup = userEvent.setup()
 
-  // Avaa ensin "view"-nappi, jotta like-nappi tulee näkyviin
   const viewButton = screen.getByText('view')
   await userSetup.click(viewButton)
 

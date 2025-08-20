@@ -20,7 +20,7 @@ const Blog = ({ blog, updateBlog, user, removeBlog }) => {
     const updatedBlog = {
       ...blog,
       likes: blog.likes + 1,
-      user: blog.user.id || blog.user // säilytetään käyttäjän tiedot
+      user: blog.user.id || blog.user
     }
     updateBlog(updatedBlog)
   }
